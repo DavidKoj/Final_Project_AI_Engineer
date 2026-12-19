@@ -1,0 +1,82 @@
+# Demo deployment (not production-hardened): ports are published on the host for local use.
+services:
+  ollama:
+    image: ollama/ollama:latest
+    container_name: country-park-ollama
+    ports:
+      - "11434:11434"
+    environment:
+      - OLLAMA_KEEP_ALIVE=24h  # keep models in memory between requests
+      - OLLAMA_NUM_PARALLEL=2  # two prompt-cache slots: one for understanding, one for policy answers
+    volumes:
+      - ollama_data:/root/.ollama  # downloaded models survive rebuilds
+    entrypoint: ["/bin/sh", "-c"]
+    command:  # start the server, pull the chat and embedding models, keep serving
+      - >
+        ollama serve &
+        SERVER_PID=$$!;
+        until ollama list >/dev/null 2>&1; do sleep 1; done;
+        ollama pull ${OLLAMA_CHAT_MODEL:-qwen2.5:7b} && ollama pull ${OLLAMA_EMBED_MODEL:-nomic-embed-text};
+        wait $$SERVER_PID
+    healthcheck:  # healthy only once both models are available
+      test: ["CMD-SHELL", "ollama show ${OLLAMA_CHAT_MODEL:-qwen2.5:7b} >/dev/null 2>&1 && ollama show ${OLLAMA_EMBED_MODEL:-nomic-embed-text} >/dev/null 2>&1"]
+      interval: 10s
+      timeout: 5s
+      retries: 180
+      start_period: 20s
+    restart: unless-stopped
+
+  chromadb:
+    image: chromadb/chroma:1.5.9  # must match the chromadb-client version in requirements.txt
+    container_name: country-park-chromadb
+    ports:
+      - "8001:8000"
+    volumes:
+      - chroma_data:/data
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      target: runtime
+    image: country-park-assistant
+    container_name: country-park-backend
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data  # the policy PDF; re-indexed at backend start if it changed
+      - ./credentials:/app/credentials:ro  # Google service account key (never baked into the image)
+      - db_data:/app/db_data  # SQLite: club data and LangGraph checkpoints
+    depends_on:
+      ollama:
+        condition: service_healthy
+      chromadb:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 300s  # healthy only after the chat model is loaded into memory
+    restart: unless-stopped
+
+  telegram-bot:
+    build:
+      context: .
+      target: runtime
+    image: country-park-assistant
+    container_name: country-park-telegram-bot
+    command: ["python", "-m", "app.bot"]
+    env_file:
+      - .env
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  ollama_data:
+  chroma_data:
+  db_data:

@@ -1,0 +1,140 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1820" height="1110" viewBox="0 0 1820 1110">
+<defs>
+  <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#475569"/></marker>
+  <marker id="head-start" viewBox="0 0 10 10" refX="1" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M10,0 L0,5 L10,10 z" fill="#475569"/></marker>
+  <style>
+    text { font-family: 'Segoe UI', Helvetica, Arial, sans-serif; fill: #0f172a; }
+    .title { font-size: 14px; font-weight: 600; text-anchor: middle; }
+    .line { font-size: 12.5px; fill: #334155; text-anchor: middle; }
+    .frame { font-size: 13px; font-weight: 600; fill: #475569; }
+    .edge { font-size: 11.5px; fill: #1e293b; paint-order: stroke; stroke: #ffffff; stroke-width: 4px; }
+    .note { font-size: 12px; font-style: italic; fill: #4338ca; text-anchor: middle; }
+    .heading { font-size: 22px; font-weight: 600; text-anchor: middle; }
+  </style>
+</defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="910.0" y="40" class="heading">Country Park Assistant · System Architecture</text>
+<rect x="180" y="70" width="250" height="56" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+<text x="305.0" y="94.0" class="title">Telegram users</text>
+<text x="305.0" y="112.0" class="line">guests · members · club manager</text>
+<rect x="520" y="70" width="250" height="56" rx="10" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.6"/>
+<text x="645.0" y="94.0" class="title">Telegram servers</text>
+<text x="645.0" y="112.0" class="line">Bot API</text>
+<path d="M430,98 H520" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)" marker-start="url(#head-start)"/>
+<rect x="40" y="160" width="1520" height="930" rx="14" fill="none" stroke="#64748b" stroke-width="1.4" stroke-dasharray="7 5"/>
+<text x="54" y="182" class="frame">Docker Compose · 4 containers</text>
+<rect x="395" y="190" width="500" height="92" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="409" y="212" class="frame">telegram-bot container</text>
+<rect x="420" y="218" width="450" height="52" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="645.0" y="240.0" class="title">app/bot.py: thin Telegram client</text>
+<text x="645.0" y="258.0" class="line">long polling · mode keyboard · answer buttons</text>
+<path d="M645,126 V218" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)" marker-start="url(#head-start)"/>
+<text x="655" y="178" class="edge" text-anchor="start">updates / replies</text>
+<rect x="70" y="305" width="1050" height="650" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="84" y="327" class="frame">backend container</text>
+<rect x="330" y="340" width="540" height="64" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+<text x="600.0" y="368.0" class="title">app/api.py: FastAPI</text>
+<text x="600.0" y="386.0" class="line">POST /chat · POST /requests/{id}/decision · GET /health</text>
+<path d="M645,270 V340" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="655" y="298" class="edge" text-anchor="start">HTTP JSON + X-Internal-Token</text>
+<rect x="95" y="430" width="1000" height="310" rx="14" fill="#eef2ff" stroke="#6366f1" stroke-width="1.4"/>
+<text x="109" y="452" class="frame">Agent layer · app/agent</text>
+<rect x="120" y="465" width="440" height="70" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/>
+<text x="340.0" y="487.0" class="title">Chat graph (LangGraph)</text>
+<text x="340.0" y="505.0" class="line">route → understand → flow_step</text>
+<text x="340.0" y="523.0" class="line">one checkpointed thread per Telegram user</text>
+<rect x="630" y="465" width="440" height="70" rx="10" fill="#e0e7ff" stroke="#4f46e5" stroke-width="1.6"/>
+<text x="850.0" y="487.0" class="title">Approval graph (LangGraph)</text>
+<text x="850.0" y="505.0" class="line">notify_manager → wait_for_decision (interrupt)</text>
+<text x="850.0" y="523.0" class="line">one thread per freeze / unfreeze request</text>
+<path d="M450,404 L360,465" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="395" y="424" class="edge" text-anchor="end">handle()</text>
+<path d="M750,404 L840,465" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="805" y="424" class="edge" text-anchor="start">decide()</text>
+<rect x="120" y="585" width="210" height="84" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="225.0" y="605.0" class="title">Understanding</text>
+<text x="225.0" y="623.0" class="line">LLM → structured output</text>
+<text x="225.0" y="641.0" class="line">intent + stated values</text>
+<text x="225.0" y="659.0" class="line">grounding drops the rest</text>
+<rect x="370" y="585" width="210" height="84" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="475.0" y="605.0" class="title">Flow engine + flows</text>
+<text x="475.0" y="623.0" class="line">guest · member · admin</text>
+<text x="475.0" y="641.0" class="line">slots · validation · Yes/No</text>
+<text x="475.0" y="659.0" class="line">role permissions in code</text>
+<rect x="620" y="585" width="210" height="84" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="725.0" y="605.0" class="title">16 LangChain tools</text>
+<text x="725.0" y="623.0" class="line">app/agent/tools.py</text>
+<text x="725.0" y="641.0" class="line">services and deps come</text>
+<text x="725.0" y="659.0" class="line">in the RunnableConfig</text>
+<rect x="870" y="585" width="200" height="84" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="970.0" y="605.0" class="title">RAG chain (LCEL)</text>
+<text x="970.0" y="623.0" class="line">retrieve → model picks</text>
+<text x="970.0" y="641.0" class="line">sentence numbers →</text>
+<text x="970.0" y="659.0" class="line">quote them word for word</text>
+<path d="M225,535 V585" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="233" y="563" class="edge" text-anchor="start">1 classify</text>
+<path d="M475,535 V585" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="483" y="563" class="edge" text-anchor="start">2 run the flow</text>
+<path d="M580,627 H620" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="600" y="620" class="edge" text-anchor="middle">3 invoke</text>
+<path d="M830,627 H870" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="850" y="620" class="edge" text-anchor="middle">policy</text>
+<path d="M760,585 V535" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="768" y="563" class="edge" text-anchor="start">start()</text>
+<text x="405" y="712" class="note">The LLM only classifies and chooses: replies come from templates, tool results or service messages.</text>
+<rect x="120" y="765" width="700" height="72" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<text x="470.0" y="788.0" class="title">Business services · app/services</text>
+<text x="470.0" y="806.0" class="line">members · OTP · schedule · bookings · classes · freezes · calendar sync</text>
+<text x="470.0" y="824.0" class="line">every rule is checked again here, then the database commit</text>
+<rect x="845" y="765" width="250" height="72" rx="10" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.6"/>
+<text x="970.0" y="788.0" class="title">Maintenance thread</text>
+<text x="970.0" y="806.0" class="line">every 15 min: statuses, expiry,</text>
+<text x="970.0" y="824.0" class="line">booking window, sync, PDF index</text>
+<path d="M725,669 V765" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="733" y="757" class="edge" text-anchor="start">4 act</text>
+<path d="M845,801 H820" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<rect x="420" y="865" width="675" height="64" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6"/>
+<text x="757.5" y="893.0" class="title">Integrations · app/integrations</text>
+<text x="757.5" y="911.0" class="line">SMTP mailer · Telegram gateway · Google Calendar gateway · policy index</text>
+<path d="M620,837 V865" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="628" y="856" class="edge" text-anchor="start">after commit</text>
+<path d="M120,984 A145.0,9 0 0 1 410,984 V1048 A145.0,9 0 0 1 120,1048 Z" fill="#dcfce7" stroke="#16a34a" stroke-width="1.6"/>
+<path d="M120,984 A145.0,9 0 0 0 410,984" fill="none" stroke="#16a34a" stroke-width="1.6"/>
+<text x="265.0" y="1007.0" class="title">SQLite · db_data volume</text>
+<text x="265.0" y="1025.0" class="line">club data · LangGraph checkpoints</text>
+<text x="265.0" y="1043.0" class="line">(chats and approvals)</text>
+<path d="M270,837 V975" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="278" y="905" class="edge" text-anchor="start">SQLAlchemy</text>
+<path d="M120,500 H84 V1016 H120" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#head)"/>
+<text x="90" y="930" class="edge" text-anchor="start">checkpoints</text>
+<rect x="1150" y="440" width="380" height="112" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="1164" y="462" class="frame">ollama container</text>
+<rect x="1172" y="470" width="336" height="66" rx="10" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
+<text x="1340.0" y="499.0" class="title">Local LLM and embeddings</text>
+<text x="1340.0" y="517.0" class="line">qwen2.5:7b · nomic-embed-text</text>
+<rect x="1150" y="600" width="380" height="112" rx="14" fill="#f1f5f9" stroke="#94a3b8" stroke-width="1.4"/>
+<text x="1164" y="622" class="frame">chromadb container</text>
+<path d="M1172,637 A168.0,9 0 0 1 1508,637 V689 A168.0,9 0 0 1 1172,689 Z" fill="#ffedd5" stroke="#ea580c" stroke-width="1.6"/>
+<path d="M1172,637 A168.0,9 0 0 0 1508,637" fill="none" stroke="#ea580c" stroke-width="1.6"/>
+<text x="1340.0" y="663.0" class="title">ChromaDB</text>
+<text x="1340.0" y="681.0" class="line">policy chunks + vectors</text>
+<rect x="1172" y="760" width="336" height="62" rx="10" fill="#fef9c3" stroke="#ca8a04" stroke-width="1.6"/>
+<text x="1340.0" y="787.0" class="title">Policy PDF (./data)</text>
+<text x="1340.0" y="805.0" class="line">generated from app/policy.py</text>
+<path d="M1095,500 H1172" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="1133" y="492" class="edge" text-anchor="middle">LLM calls</text>
+<path d="M1070,640 L1095,640 L1172,663" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<text x="1120" y="632" class="edge" text-anchor="middle">search</text>
+<path d="M1340,760 V698" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#head)"/>
+<text x="1350" y="735" class="edge" text-anchor="start">indexed by the maintenance thread</text>
+<rect x="1600" y="830" width="200" height="56" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1700.0" y="854.0" class="title">Google Calendar API</text>
+<text x="1700.0" y="872.0" class="line">club + member calendars</text>
+<rect x="1600" y="900" width="200" height="56" rx="10" fill="#fee2e2" stroke="#dc2626" stroke-width="1.6"/>
+<text x="1700.0" y="924.0" class="title">SMTP (Gmail)</text>
+<text x="1700.0" y="942.0" class="line">codes · notices</text>
+<path d="M1095,880 H1560 L1600,858" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<path d="M1095,912 H1560 L1600,928" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#head)"/>
+<path d="M1095,896 H1580 V98 H770" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#head)"/>
+<text x="1180" y="90" class="edge" text-anchor="start">Bot API: request cards and notices</text>
+</svg>

@@ -1,0 +1,10 @@
+.git
+.venv
+.env
+credentials
+db_data
+chroma_data
+**/__pycache__
+*.db
+*.db-shm
+*.db-wal
